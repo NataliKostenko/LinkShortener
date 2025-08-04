@@ -14,6 +14,21 @@
   padding: 80px;
   gap: 64px;
   font-family: var(--font-geist-sans);
+  background-image: url(../../public/maze2000.webp);
+  background-size: cover;
+}
+
+
+.wrapElement {
+  display: flex;
+  flex-direction: column;
+  height: 50vh;
+  width: 45vw;
+  justify-content: space-around;
+  background-color: rgb(33 53 71 / 69%);
+  backdrop-filter: blur(10px);
+  align-items: center;
+  border-radius: 10px;
 }
 
 @media (prefers-color-scheme: dark) {
