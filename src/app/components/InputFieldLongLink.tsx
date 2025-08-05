@@ -44,7 +44,7 @@ export default function InputFieldLongLink(): JSX.Element {
 			<Paper
 				elevation={12}
 				square={false}
-				sx={{ p: '2px 4px', display: 'flex', alignItems: 'center', width: 400 }}
+				sx={{ p: '2px 4px', display: 'flex', alignItems: 'center', width: { xs: '100%', sm: 350, md: 400 } }}
 			>
 				<InputBase
 					sx={{ ml: 1, flex: 1 }}

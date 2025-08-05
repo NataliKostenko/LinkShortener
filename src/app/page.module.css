@@ -23,7 +23,8 @@
   display: flex;
   flex-direction: column;
   height: 50vh;
-  width: 45vw;
+  min-width: 45vw;
+  max-width: 95vw;
   justify-content: space-around;
   background-color: rgb(33 53 71 / 69%);
   backdrop-filter: blur(10px);
