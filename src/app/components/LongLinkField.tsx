@@ -7,7 +7,7 @@ import IconButton from '@mui/material/IconButton';
 import DirectionsIcon from '@mui/icons-material/Directions';
 import { FormEvent, ChangeEvent, JSX } from 'react';
 
-export default function InputFieldLongLink(): JSX.Element {
+export default function LongLinkField(): JSX.Element {
 	const { originalUrl, setOriginalUrl, setShortUrl } = useLinkContext();
 
 	const handleShorten = async (e: FormEvent<HTMLFormElement>) => {
