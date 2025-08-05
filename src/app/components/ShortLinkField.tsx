@@ -45,7 +45,7 @@ export default function ShortLinkField(): JSX.Element | null {
 				p: '2px 4px',
 				display: 'flex',
 				alignItems: 'center',
-				width: 400,
+				width: { xs: '100%', sm: 350, md: 400 },
 				mt: 2,
 			}}
 			onSubmit={(e) => e.preventDefault()}
