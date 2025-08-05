@@ -15,7 +15,7 @@ export default function InputFieldLongLink(): JSX.Element {
 		if (!originalUrl) return;
 
 		try {
-			const res = await fetch('/api/reduce', {
+			const res = await fetch('/reduce', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ originalUrl }),
