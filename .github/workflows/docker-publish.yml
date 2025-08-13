@@ -3,7 +3,7 @@ name: Build and Push Docker Image (ARM64)
 on:
   push:
     branches:
-      - main  # триггер на пуш в main
+      - master  # триггер на пуш в main
 
 jobs:
   build-and-push:
