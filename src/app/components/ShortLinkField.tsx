@@ -1,6 +1,6 @@
-'use client';
+	'use client';
 import { useLinkContext } from '../context/LinkContext';
-import { useState, useEffect, JSX } from 'react';
+import { useState, JSX } from 'react';
 import Paper from '@mui/material/Paper';
 import InputBase from '@mui/material/InputBase';
 import Divider from '@mui/material/Divider';
@@ -8,19 +8,9 @@ import IconButton from '@mui/material/IconButton';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import Tooltip from '@mui/material/Tooltip';
 
-export default function ShortLinkField(): JSX.Element | null {
-	const { shortUrl, setShortUrl } = useLinkContext();
+export default function ShortLinkField(): JSX.Element {
+	const { shortUrl } = useLinkContext();
 	const [copied, setCopied] = useState<boolean>(false);
-
-	useEffect(() => {
-		if (!shortUrl) return;
-
-		const timer = setTimeout(() => {
-			setShortUrl('');
-		}, 5000);
-
-		return () => clearTimeout(timer);
-	}, [shortUrl, setShortUrl]);
 
 	const handleCopy = async () => {
 		if (!shortUrl) return;
@@ -34,11 +24,8 @@ export default function ShortLinkField(): JSX.Element | null {
 		}
 	};
 
-	if (!shortUrl) return null;
-
 	return (
 		<Paper
-			component="form"
 			elevation={12}
 			square={false}
 			sx={{
@@ -48,7 +35,6 @@ export default function ShortLinkField(): JSX.Element | null {
 				width: { xs: '100%', sm: 350, md: 400 },
 				mt: 2,
 			}}
-			onSubmit={(e) => e.preventDefault()}
 		>
 			<InputBase
 				sx={{ ml: 1, flex: 1 }}
