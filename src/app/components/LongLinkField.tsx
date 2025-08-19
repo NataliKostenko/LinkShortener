@@ -24,8 +24,7 @@ export default function LongLinkField(): JSX.Element {
 			const data: { shortId?: string } = await res.json();
 
 			if (data.shortId) {
-				setShortUrl(`${window.location.origin}/${data.shortId}`);
-				setOriginalUrl('');
+				setShortUrl(`${window.location.origin}/${data.shortId}`);				
 			} else {
 				setShortUrl('Ошибка');
 			}
