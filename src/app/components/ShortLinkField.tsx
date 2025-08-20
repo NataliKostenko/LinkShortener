@@ -20,7 +20,7 @@ export default function ShortLinkField(): JSX.Element {
 			setCopied(true);
 			setTimeout(() => setCopied(false), 2000);
 		} catch (err) {
-			console.error('Ошибка копирования в буфер обмена:', err);
+			console.error('Error copying to clipboard:', err);
 		}
 	};
 
@@ -44,7 +44,7 @@ export default function ShortLinkField(): JSX.Element {
 				inputProps={{ 'aria-label': 'short link' }}
 			/>
 			<Divider sx={{ height: 28, m: 0.5 }} orientation="vertical" />
-			<Tooltip title={copied ? 'Скопировано!' : 'Скопировать'}>
+			<Tooltip title={copied ? 'Copied!' : 'Copy'}>
 				<IconButton color="primary" sx={{ p: '10px' }} onClick={handleCopy}>
 					<ContentCopyIcon />
 				</IconButton>
