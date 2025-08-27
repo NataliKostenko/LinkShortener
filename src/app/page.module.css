@@ -30,6 +30,10 @@
   backdrop-filter: blur(10px);
   align-items: center;
   border-radius: 10px;
+  color: #dad6d6;
+  font-weight: normal;
+  font-size: 1.3rem;
+  text-transform: uppercase;
 }
 
 @media (prefers-color-scheme: dark) {

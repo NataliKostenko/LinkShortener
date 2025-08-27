@@ -27,7 +27,6 @@ export default function LongLinkField(): JSX.Element {
 			console.error('Error when inserting a link:', err);
 		}
 	}; 
-
 	
 	const handleShorten = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
