@@ -12,7 +12,10 @@ import {
   CircularProgress,
   Tabs,
   Tab,
+  IconButton,
+  InputAdornment,
 } from '@mui/material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
 
 type AuthMode = 'login' | 'register';
 
@@ -25,12 +28,17 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
   const [mode, setMode] = useState<AuthMode>('login');
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleOpen = () => {
     setLogin('');
     setPassword('');
+    setConfirmPassword('');
     setError('');
     setOpen(true);
   };
@@ -44,6 +52,11 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
 
     if (!login.trim() || !password.trim()) {
       setError('Enter your login and password');
+      return;
+    }
+
+    if (mode === 'register' && password !== confirmPassword) {
+      setError('Passwords do not match');
       return;
     }
 
@@ -76,9 +89,9 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault(); 
+      e.preventDefault();
       handleSubmit();
-    }   
+    }
   };
 
   return (
@@ -89,7 +102,10 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
 
       <Dialog
         open={open}
-        onClose={handleClose} 
+        onClose={(_, reason) => {
+          if (reason !== 'escapeKeyDown') return;
+          handleClose();
+        }}
         slotProps={{
           paper: {
             sx: {
@@ -105,7 +121,13 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
           <DialogContent
             sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}
           >
-            <Tabs value={mode} onChange={(_, v) => setMode(v)}>
+            <Tabs
+              value={mode}
+              onChange={(_, v) => {
+                setMode(v);
+                setError('');
+              }}
+            >
               <Tab label="Login" value="login" />
               <Tab label="Register" value="register" />
             </Tabs>
@@ -120,15 +142,66 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
               fullWidth
               disabled={loading}
             />
+
             <TextField
               label="Password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={handleKeyDown}
               fullWidth
               disabled={loading}
+             slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      edge="end"
+                      tabIndex={-1}
+                      color="primary"
+                    >
+                      {showPassword ?<Visibility /> : <VisibilityOff /> }
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }
+              }}
             />
+
+            {mode === 'register' && (
+              <TextField
+                label="Confirm Password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                onKeyDown={handleKeyDown}
+                fullWidth
+                disabled={loading}
+               slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          setShowConfirmPassword((prev) => !prev)
+                        }
+                        edge="end"
+                        tabIndex={-1}
+                        color="primary"
+                      >
+                        {showConfirmPassword ? (
+                           <Visibility />
+                        ) : (                        
+                           <VisibilityOff />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
+                }}
+              />
+            )}
           </DialogContent>
 
           <DialogActions sx={{ justifyContent: 'end', paddingRight: 3 }}>
