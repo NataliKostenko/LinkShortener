@@ -6,19 +6,30 @@ export async function POST(req: Request) {
     const { login, password } = await req.json();
 
     if (!login || !password) {
-      return new Response(JSON.stringify({ error: "Login and password required" }), { status: 400 });
+      return new Response(
+        JSON.stringify({ error: "Login and password are required" }),
+        { status: 400 }
+      );
     }
 
-    const result = await pool.query("SELECT * FROM users WHERE login = $1", [login]);
+    const result = await pool.query(
+      "SELECT id, login, password_hash FROM users WHERE login = $1",
+      [login]
+    );
+
     if (result.rows.length === 0) {
-      return new Response(JSON.stringify({ error: "User not found" }), { status: 404 });
+      return new Response(JSON.stringify({ error: "User not found" }), {
+        status: 404,
+      });
     }
 
     const user = result.rows[0];
     const isValid = await bcrypt.compare(password, user.password_hash);
 
     if (!isValid) {
-      return new Response(JSON.stringify({ error: "Invalid password" }), { status: 401 });
+      return new Response(JSON.stringify({ error: "Incorrect password" }), {
+        status: 401,
+      });
     }
 
     return new Response(
@@ -26,15 +37,10 @@ export async function POST(req: Request) {
       { status: 200 }
     );
   } catch (err) {
-    console.error(err);
-    return new Response(JSON.stringify({ error: "Internal Server Error" }), { status: 500 });
+    console.error("Login error:", err);
+    return new Response(
+      JSON.stringify({ error: "Server error" }),
+      { status: 500 }
+    );
   }
 }
-
-export async function GET() {
-  return new Response(
-    JSON.stringify({ message: "Login endpoint works!" }),
-    { status: 200, headers: { "Content-Type": "application/json" } }
-  );
-}
-
