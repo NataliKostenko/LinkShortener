@@ -28,8 +28,8 @@ export async function POST(req: NextRequest) {
 
 		return NextResponse.json({ shortId });
 	} catch (error) {
-		console.error('Ошибка при создании ссылки:', error);
-		return NextResponse.json({ error: 'Внутренняя ошибка сервера' }, { status: 500 });
+		console.error('Error creating link:', error);
+		return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
 	}
 }
 

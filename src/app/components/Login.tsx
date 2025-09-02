@@ -14,8 +14,11 @@ import {
   Tab,
   IconButton,
   InputAdornment,
+  Divider,
+  Typography,
 } from '@mui/material';
-import { Visibility, VisibilityOff } from '@mui/icons-material';
+import { Visibility, VisibilityOff, Google } from '@mui/icons-material';
+import { signIn } from 'next-auth/react';
 
 type AuthMode = 'login' | 'register';
 
@@ -94,6 +97,15 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    try {
+      await signIn('google', { callbackUrl: '/' });
+    } catch (err) {
+      console.error(err);
+      setError('Google authentication failed');
+    }
+  };
+
   return (
     <>
       <Button variant="contained" onClick={handleOpen}>
@@ -103,9 +115,10 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
       <Dialog
         open={open}
         onClose={(_, reason) => {
-          if (reason !== 'escapeKeyDown') return;
-          handleClose();
-        }}
+  if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
+    handleClose();
+  }
+}}
         slotProps={{
           paper: {
             sx: {
@@ -151,21 +164,21 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
               onKeyDown={handleKeyDown}
               fullWidth
               disabled={loading}
-             slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      edge="end"
-                      tabIndex={-1}
-                      color="primary"
-                    >
-                      {showPassword ?<Visibility /> : <VisibilityOff /> }
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        edge="end"
+                        tabIndex={-1}
+                        color="primary"
+                      >
+                        {showPassword ? <Visibility /> : <VisibilityOff />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
 
@@ -178,30 +191,46 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
                 onKeyDown={handleKeyDown}
                 fullWidth
                 disabled={loading}
-               slotProps={{
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() =>
-                          setShowConfirmPassword((prev) => !prev)
-                        }
-                        edge="end"
-                        tabIndex={-1}
-                        color="primary"
-                      >
-                        {showConfirmPassword ? (
-                           <Visibility />
-                        ) : (                        
-                           <VisibilityOff />
-                        )}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={() =>
+                            setShowConfirmPassword((prev) => !prev)
+                          }
+                          edge="end"
+                          tabIndex={-1}
+                          color="primary"
+                        >
+                          {showConfirmPassword ? (
+                            <Visibility />
+                          ) : (
+                            <VisibilityOff />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
                 }}
               />
             )}
+          
+            <Divider sx={{ my: 2 }}>
+              <Typography variant="body2" color="text.secondary">
+                OR
+              </Typography>
+            </Divider>
+
+            <Button
+              variant="outlined"
+              startIcon={<Google />}
+              onClick={handleGoogleLogin}
+              fullWidth
+              disabled={loading}
+            >
+              Login with Google
+            </Button>
           </DialogContent>
 
           <DialogActions sx={{ justifyContent: 'end', paddingRight: 3 }}>
