@@ -11,8 +11,7 @@ import { FormEvent, ChangeEvent, JSX, useRef } from 'react';
 
 export default function LongLinkField(): JSX.Element {
 	const { originalUrl, setOriginalUrl, setShortUrl } = useLinkContext();
-	const inputRef = useRef<HTMLInputElement>(null);
- 
+	const inputRef = useRef<HTMLInputElement>(null); 
 	 const handlePaste = async () => {
 		try {
 			const text = await navigator.clipboard.readText();
@@ -26,8 +25,7 @@ export default function LongLinkField(): JSX.Element {
 		} catch (err) {
 			console.error('Error when inserting a link:', err);
 		}
-	}; 
-	
+	}; 	
 	const handleShorten = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		if (!originalUrl) return;
@@ -51,11 +49,9 @@ export default function LongLinkField(): JSX.Element {
 			setShortUrl('Error');
 		}
 	};
-
 	const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
 		setOriginalUrl(e.target.value);
 	};
-
 	return (
 		<form onSubmit={handleShorten}>
 			<Paper

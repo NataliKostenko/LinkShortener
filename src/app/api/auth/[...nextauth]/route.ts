@@ -1,41 +1,84 @@
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthOptions, type SessionStrategy } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
+import CredentialsProvider from "next-auth/providers/credentials";
+import bcrypt from "bcrypt";
 import pool from "@/lib/db";
 
-const handler = NextAuth({
+export const authOptions: NextAuthOptions = {
+  session: { strategy: "jwt" as SessionStrategy },
+
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
+
+    CredentialsProvider({
+      name: "Credentials",
+      credentials: {
+        login: { label: "Login", type: "text" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.login || !credentials?.password) return null;
+
+        const result = await pool.query(
+          "SELECT id, login, email, password_hash, name FROM users WHERE login = $1",
+          [credentials.login]
+        );
+        const user = result.rows[0];
+        if (!user) return null;
+
+        const isValid = user.password_hash
+          ? await bcrypt.compare(credentials.password, user.password_hash)
+          : false;
+
+        if (!isValid) return null;
+
+        return {
+          id: String(user.id),
+          name: user.name ?? user.login,
+          email: user.email ?? null,
+        };
+      },
+    }),
   ],
+
   secret: process.env.NEXTAUTH_SECRET,
+
   callbacks: {
+    async jwt({ token, user }) {
+      if (user?.id) {
+        token.id = user.id;
+      }
+      return token;
+    },
+
+    async session({ session, token }) {
+      if (session.user) {
+        const id = token.id ?? token.sub;
+        if (id) session.user.id = String(id);
+      }
+      return session;
+    },
+
     async signIn({ user, account }) {
       if (account?.provider === "google") {
         try {
           const email = user.email;
-          const name = user.name || null;
+          const name = user.name ?? null;
+          if (!email) return false;
 
-          if (!email) {
-            console.error("Google user has no email!");
-            return false;
-          }
+          const existing = await pool.query("SELECT id FROM users WHERE email = $1", [email]);
 
-            const existing = await pool.query(
-            "SELECT id FROM users WHERE email = $1",
-            [email]
-          );
-
-          if (existing.rowCount === 0) {            
+          if ((existing.rowCount ?? 0) === 0) {
             const insert = await pool.query(
-              `INSERT INTO users (login, email, name, password_hash) 
-               VALUES ($1, $2, $3, $4) RETURNING id`,
+              `INSERT INTO users (login, email, name, password_hash) VALUES ($1, $2, $3, $4) RETURNING id`,
               [email, email, name, null]
             );
-            user.id = insert.rows[0].id; 
+            user.id = String(insert.rows[0].id);
           } else {
-            user.id = existing.rows[0].id; 
+            user.id = String(existing.rows[0].id);
           }
         } catch (err) {
           console.error("Error adding Google user:", err);
@@ -44,16 +87,12 @@ const handler = NextAuth({
       }
       return true;
     },
-    async session({ session, token, user }) {
-      if (session.user) {       
-        session.user.id = token.sub;
-      }
-      return session;
-    },
   },
-  pages: {
-    signIn: "/login", 
-  },
-});
 
+  pages: {
+    signIn: "/login",
+  },
+};
+
+const handler = NextAuth(authOptions);
 export { handler as GET, handler as POST };
