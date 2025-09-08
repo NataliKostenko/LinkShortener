@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import styles from "./page.module.css";
 import LongLinkField from "./components/LongLinkField";
 import ShortLinkField from "./components/ShortLinkField";
@@ -27,11 +27,7 @@ export default function Home() {
     }
   }, []);
 
-  const handleGoogleLogin = () => {
-    signIn("google", { callbackUrl: "/" });
-  };
-
-  const handleLogout = () => {
+   const handleLogout = () => {
     localStorage.removeItem("user");
     setIsAuthenticated(false);
     if (session) signOut({ callbackUrl: "/" });

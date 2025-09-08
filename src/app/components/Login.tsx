@@ -52,6 +52,7 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    setError('');
 
     if (!login.trim() || !password.trim()) {
       setError('Enter your login and password');
@@ -63,25 +64,50 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
       return;
     }
 
-    setError('');
     setLoading(true);
 
     try {
-      const res = await fetch(`/api/${mode}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ login, password }),
-      });
+      if (mode === 'register') {
+               const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login, password }),
+        });
 
-      const data = await res.json();
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || 'Registration failed');
+          return;
+        }
+       
+        const loginRes = await signIn('credentials', {
+          redirect: false,
+          login,
+          password,
+        });
 
-      if (!res.ok) {
-        setError(data.error || 'Server error');
-        return;
+        if (loginRes?.error) {
+          setError('Auto login after registration failed');
+          return;
+        }
+      } else {
+      
+        const res = await signIn('credentials', {
+          redirect: false,
+          login,
+          password,
+        });
+
+        if (res?.error) {
+          setError('Invalid login or password');
+          return;
+        }
       }
 
-      localStorage.setItem('user', JSON.stringify(data));
-      onLoginSuccess(data);
+     
+      const user = { id: Date.now(), login };
+      localStorage.setItem('user', JSON.stringify(user));
+      onLoginSuccess(user);
       setOpen(false);
     } catch {
       setError('Error connecting to the server');
@@ -115,10 +141,10 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
       <Dialog
         open={open}
         onClose={(_, reason) => {
-  if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
-    handleClose();
-  }
-}}
+          if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
+            handleClose();
+          }
+        }}
         slotProps={{
           paper: {
             sx: {
@@ -215,7 +241,7 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
                 }}
               />
             )}
-          
+
             <Divider sx={{ my: 2 }}>
               <Typography variant="body2" color="text.secondary">
                 OR
