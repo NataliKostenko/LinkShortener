@@ -158,7 +158,7 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
 
         <form onSubmit={handleSubmit}>
           <DialogContent
-            sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}
+            sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1}}
           >
             <Tabs
               value={mode}
@@ -251,8 +251,13 @@ export default function AuthDialog({ onLoginSuccess }: AuthProps) {
             <Button
               variant="outlined"
               startIcon={<Google />}
-              onClick={handleGoogleLogin}
-              fullWidth
+              onClick={handleGoogleLogin}              
+              sx={{
+    width: 'fit-content',
+    minWidth: 'unset',
+    flexWrap: 'nowrap', 
+    alignSelf: 'center', 
+  }}
               disabled={loading}
             >
               Login with Google
