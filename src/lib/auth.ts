@@ -11,6 +11,13 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      authorization: {
+        params: {
+          prompt: "select_account",
+          access_type: "offline",
+          response_type: "code",
+        },
+      },
     }),
 
     CredentialsProvider({
@@ -24,7 +31,7 @@ export const authOptions: NextAuthOptions = {
 
         const result = await pool.query(
           "SELECT id, login, email, password_hash, name FROM users WHERE login = $1",
-          [credentials.login]
+          [credentials.login],
         );
         const user = result.rows[0];
         if (!user) return null;
@@ -69,12 +76,15 @@ export const authOptions: NextAuthOptions = {
           const name = user.name ?? null;
           if (!email) return false;
 
-          const existing = await pool.query("SELECT id FROM users WHERE email = $1", [email]);
+          const existing = await pool.query(
+            "SELECT id FROM users WHERE email = $1",
+            [email],
+          );
 
           if ((existing.rowCount ?? 0) === 0) {
             const insert = await pool.query(
               `INSERT INTO users (login, email, name, password_hash) VALUES ($1, $2, $3, $4) RETURNING id`,
-              [email, email, name, null]
+              [email, email, name, null],
             );
             user.id = String(insert.rows[0].id);
           } else {
